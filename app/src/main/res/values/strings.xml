@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">TurboSide</string>
+    <string name="sidebar_service_channel_name">Smart Sidebar Service</string>
+    <string name="sidebar_service_channel_desc">Keeps the floating HyperOS-style Smart Sidebar edge handle active across apps.</string>
+    <string name="sidebar_notif_title">TurboSide Smart Sidebar Active</string>
+    <string name="sidebar_notif_text">Swipe the edge handle anytime to open floating apps &amp; quick tools.</string>
+    <string name="sidebar_action_stop">Turn Off</string>
+    <string name="sidebar_action_open">Customize</string>
+    <string name="accessibility_service_label">TurboSide Split-Screen Helper</string>
+    <string name="accessibility_service_description">Allows TurboSide to automatically open sidebar apps in a small split-screen window instead of full screen on AOSP devices without requiring Developer Options. Does not read screen content.</string>
+</resources>

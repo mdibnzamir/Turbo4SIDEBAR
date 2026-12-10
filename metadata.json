@@ -1,0 +1,6 @@
+{
+  "name": "TurboSide",
+  "description": "HyperOS-inspired smart floating sidebar with AOSP freeform app launching, quick system tools, and floating mini-apps for any Android device.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
