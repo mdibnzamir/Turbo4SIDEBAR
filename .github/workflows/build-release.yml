@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build Android APK & Publish Release
+    name: Build APK & Create GitHub Release
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +33,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare signing keystore and Gradle wrapper
+      - name: Prepare debug keystore and Gradle wrapper
         run: |
           chmod +x gradlew
           if [ -f debug.keystore.base64 ]; then
@@ -45,53 +45,29 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Build Debug APK
+      - name: Build APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Build Release APK (when release signing secrets are configured)
-        if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
-        env:
-          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > "${KEYSTORE_PATH}"
-          ./gradlew :app:assembleRelease --no-daemon
-
-      - name: Collect APK artifacts
+      - name: Rename APK
         run: |
           mkdir -p release-assets
-          cp app/build/outputs/apk/debug/app-debug.apk release-assets/TurboSide-debug.apk
-          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            cp app/build/outputs/apk/release/app-release.apk release-assets/TurboSide-release.apk
-          fi
+          cp app/build/outputs/apk/debug/app-debug.apk release-assets/TurboSide.apk
           ls -lh release-assets/
 
-      - name: Upload APK as Workflow Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: TurboSide-APK
-          path: release-assets/*.apk
-          retention-days: 30
-
-      - name: Determine Release Tag
+      - name: Determine release tag
         id: release_meta
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           else
-            echo "tag=v1.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+            echo "tag=v1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish GitHub Release
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag }}
           name: TurboSide ${{ steps.release_meta.outputs.tag }}
           body: |
-            Automated Android APK build for **TurboSide** (Redmi Turbo 4 Pro / HyperOS-style Smart Sidebar & Game Turbo for AOSP).
-
-            - Download `TurboSide-debug.apk` below (or `TurboSide-release.apk` if release signing secrets are configured) and install it directly on your Android device.
-          files: release-assets/*.apk
-          draft: false
-          prerelease: false
+            Download `TurboSide.apk` below and install it on your Android device.
+          files: release-assets/TurboSide.apk
